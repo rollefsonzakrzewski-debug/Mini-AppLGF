@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Design Studio</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFF3EE;
+    --card: rgba(255,220,200,0.35);
+    --card-solid: rgba(255,235,225,0.85);
+    --accent: #FFB38A;
+    --btn: #FF9F7A;
+    --btn-hover: #FF8A60;
+    --text: #3A2E2A;
+    --text-soft: #7A6860;
+    --text-muted: #B09080;
+    --border: rgba(255,179,138,0.3);
+    --shadow: 0 8px 32px rgba(180,100,60,0.12);
+    --shadow-sm: 0 4px 16px rgba(180,100,60,0.08);
+    --blur: blur(20px);
+    --r: 20px;
+    --r-sm: 14px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; width: 100%;
+    background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    overflow: hidden;
+  }
+  body {
+    background-image:
+      radial-gradient(ellipse 80% 60% at 20% -10%, rgba(255,179,138,0.25) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 90% 110%, rgba(255,200,170,0.2) 0%, transparent 60%);
+    background-attachment: fixed;
+  }
+
+  /* ===== APP SHELL ===== */
+  #app {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0 0 90px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .screen.active {
+    display: flex;
+    animation: screenIn 0.25s ease forwards;
+  }
+  @keyframes screenIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    padding: 16px 20px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255,243,238,0.8);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.02em;
+  }
+  .header-logo span { color: var(--btn); }
+  .back-btn {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: none;
+    color: var(--btn);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 10px;
+    transition: background 0.2s;
+  }
+  .back-btn:active { background: var(--card); }
+  .back-btn svg { width: 18px; height: 18px; }
+
+  /* ===== PAGE TITLE ===== */
+  .page-title {
+    padding: 24px 20px 8px;
+  }
+  .page-title h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--text);
+  }
+  .page-title p {
+    font-size: 14px;
+    color: var(--text-soft);
+    margin-top: 4px;
+  }
+
+  /* ===== GLASS CARD ===== */
+  .glass-card {
+    background: var(--card);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ===== HOME SCREEN ===== */
+  .home-hero {
+    margin: 24px 20px 0;
+    padding: 28px 24px;
+    background: linear-gradient(135deg, rgba(255,220,200,0.6) 0%, rgba(255,243,238,0.4) 100%);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .home-hero::before {
+    content: '';
+    position: absolute; top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    background: radial-gradient(circle, rgba(255,179,138,0.4) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .home-hero-emoji {
+    font-size: 36px;
+    margin-bottom: 12px;
+    display: block;
+  }
+  .home-hero h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--text);
+  }
+  .home-hero p {
+    font-size: 13px;
+    color: var(--text-soft);
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+
+  .tiles-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 20px 20px 0;
+  }
+  .tile {
+    background: var(--card);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 18px 16px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeUp 0.4s ease forwards;
+  }
+  .tile:active { transform: scale(0.96); box-shadow: none; }
+  .tile-emoji { font-size: 24px; }
+  .tile-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== PRICE SCREEN ===== */
+  .price-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 20px 20px 4px;
+  }
+  .price-tab {
+    flex: 1;
+    padding: 10px;
+    border-radius: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-soft);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .price-tab.active {
+    background: var(--btn);
+    border-color: var(--btn);
+    color: white;
+    box-shadow: 0 4px 16px rgba(255,159,122,0.4);
+  }
+  .price-section { display: none; padding: 0 20px; }
+  .price-section.active { display: block; }
+
+  .package-card {
+    background: var(--card);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 20px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .package-card:active { transform: scale(0.98); }
+  .package-card.featured {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, rgba(255,220,200,0.6), rgba(255,243,238,0.4));
+  }
+  .package-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .package-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .package-price {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--btn);
+  }
+  .package-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    background: var(--btn);
+    color: white;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+  }
+  .package-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .package-features li {
+    font-size: 13px;
+    color: var(--text-soft);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .package-features li::before {
+    content: '✦';
+    color: var(--accent);
+    font-size: 10px;
+    margin-top: 3px;
+    flex-shrink: 0;
+  }
+
+  .addon-card {
+    background: var(--card);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: var(--shadow-sm);
+  }
+  .addon-info { flex: 1; }
+  .addon-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .addon-desc {
+    font-size: 12px;
+    color: var(--text-soft);
+    margin-top: 2px;
+  }
+  .addon-price {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--btn);
+    margin-left: 12px;
+  }
+  .urgent-notice {
+    background: linear-gradient(135deg, rgba(255,179,138,0.3), rgba(255,220,200,0.5));
+    border: 1.5px solid var(--accent);
+    border-radius: var(--r-sm);
+    padding: 14px 16px;
+    margin: 0 0 16px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .urgent-notice .icon { font-size: 18px; flex-shrink: 0; }
+  .urgent-notice .text { font-size: 13px; color: var(--text); line-height: 1.5; }
+  .urgent-notice strong { color: var(--btn); }
+
+  /* ===== ORDER SCREEN ===== */
+  .order-form { padding: 0 20px; }
+  .form-group { margin-bottom: 16px; }
+  .form-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-soft);
+    margin-bottom: 8px;
+    display: block;
+  }
+  .form-input, .form-textarea, .form-select {
+    width: 100%;
+    background: var(--card);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 12px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+  }
+  .form-input:focus, .form-textarea:focus, .form-select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(255,179,138,0.2);
+  }
+  .form-textarea { min-height: 100px; resize: vertical; }
+
+  .plan-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .plan-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .plan-option.selected {
+    border-color: var(--accent);
+    background: rgba(255,179,138,0.15);
+  }
+  .plan-radio {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .plan-option.selected .plan-radio {
+    border-color: var(--btn);
+    background: var(--btn);
+  }
+  .plan-option.selected .plan-radio::after {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: white;
+  }
+  .plan-text { flex: 1; }
+  .plan-name { font-size: 14px; font-weight: 500; color: var(--text); }
+  .plan-price-label { font-size: 12px; color: var(--text-soft); }
+  .plan-price-val { font-weight: 700; color: var(--btn); }
+
+  .addons-checkboxes { display: flex; flex-direction: column; gap: 8px; }
+  .addon-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .addon-check.checked {
+    border-color: var(--accent);
+    background: rgba(255,179,138,0.1);
+  }
+  .check-box {
+    width: 18px; height: 18px;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .addon-check.checked .check-box {
+    background: var(--btn);
+    border-color: var(--btn);
+  }
+  .check-tick { display: none; color: white; font-size: 11px; font-weight: 700; }
+  .addon-check.checked .check-tick { display: block; }
+  .addon-check-text { flex: 1; font-size: 13px; color: var(--text); }
+  .addon-check-price { font-size: 13px; font-weight: 700; color: var(--btn); }
+
+  .price-summary {
+    background: linear-gradient(135deg, rgba(255,220,200,0.5), rgba(255,243,238,0.3));
+    border: 1px solid var(--accent);
+    border-radius: var(--r);
+    padding: 16px 20px;
+    margin: 20px 20px 16px;
+  }
+  .price-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--text-soft);
+    margin-bottom: 6px;
+  }
+  .price-row.total {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .price-row.total span:last-child { color: var(--btn); }
+
+  /* ===== BUTTON ===== */
+  .btn-primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: calc(100% - 40px);
+    margin: 0 20px;
+    padding: 15px;
+    background: var(--btn);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    border-radius: var(--r);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+    box-shadow: 0 6px 20px rgba(255,159,122,0.4);
+    letter-spacing: 0.02em;
+  }
+  .btn-primary:active { transform: scale(0.97); box-shadow: none; }
+  .btn-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: calc(100% - 40px);
+    margin: 10px 20px 0;
+    padding: 13px;
+    background: var(--card);
+    backdrop-filter: var(--blur);
+    color: var(--btn);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    border: 1.5px solid var(--btn);
+    border-radius: var(--r);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-secondary:active { transform: scale(0.97); }
+
+  /* ===== FAQ SCREEN ===== */
+  .faq-item {
+    background: var(--card);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    margin: 0 20px 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  .faq-question {
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    gap: 10px;
+    user-select: none;
+  }
+  .faq-arrow {
+    font-size: 12px;
+    color: var(--btn);
+    transition: transform 0.3s ease;
+    flex-shrink: 0;
+  }
+  .faq-item.open .faq-arrow { transform: rotate(180deg); }
+  .faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+    font-size: 13px;
+    color: var(--text-soft);
+    line-height: 1.6;
+    padding: 0 18px;
+  }
+  .faq-item.open .faq-answer {
+    max-height: 300px;
+    padding: 0 18px 16px;
+  }
+
+  /* ===== PORTFOLIO SCREEN ===== */
+  .portfolio-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 0 20px;
+  }
+  .portfolio-item {
+    border-radius: var(--r);
+    overflow: hidden;
+    aspect-ratio: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    cursor: pointer;
+  }
+  .portfolio-item img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .portfolio-placeholder {
+    width: 100%; height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 28px;
+  }
+  .portfolio-placeholder span {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  /* ===== CONTACT SCREEN ===== */
+  .contact-card {
+    margin: 0 20px 12px;
+    background: var(--card);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .contact-card:active { transform: scale(0.98); }
+  .contact-icon {
+    width: 46px; height: 46px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent), var(--btn));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .contact-info { flex: 1; }
+  .contact-name { font-size: 15px; font-weight: 600; color: var(--text); }
+  .contact-label { font-size: 12px; color: var(--text-soft); margin-top: 2px; }
+  .contact-arrow { color: var(--text-muted); font-size: 16px; }
+
+  /* ===== DOCS SCREEN ===== */
+  .doc-item {
+    margin: 0 20px 10px;
+    background: var(--card);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    display: flex; align-items: center; gap: 12px;
+    transition: transform 0.15s;
+  }
+  .doc-item:active { transform: scale(0.98); }
+  .doc-icon { font-size: 24px; flex-shrink: 0; }
+  .doc-info { flex: 1; }
+  .doc-name { font-size: 14px; font-weight: 500; color: var(--text); }
+  .doc-desc { font-size: 12px; color: var(--text-soft); margin-top: 2px; }
+  .doc-arrow { color: var(--text-muted); }
+
+  /* ===== DOC DETAIL ===== */
+  .doc-content {
+    padding: 20px;
+    font-size: 13px;
+    color: var(--text-soft);
+    line-height: 1.7;
+  }
+  .doc-content h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    color: var(--text);
+    margin: 16px 0 8px;
+  }
+  .doc-content p { margin-bottom: 10px; }
+
+  /* ===== SOCIALS ===== */
+  .social-card {
+    margin: 0 20px 12px;
+    background: var(--card);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    display: flex; align-items: center; gap: 14px;
+    transition: transform 0.15s;
+  }
+  .social-card:active { transform: scale(0.98); }
+  .social-icon {
+    width: 46px; height: 46px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .social-icon.ig { background: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366); }
+  .social-icon.tg { background: linear-gradient(135deg, #2aabee, #229ed9); }
+  .social-icon.be { background: linear-gradient(135deg, #1769ff, #053eff); }
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 72px;
+    background: rgba(255,243,238,0.9);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding-bottom: env(safe-area-inset-bottom, 8px);
+    z-index: 100;
+  }
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 12px;
+    transition: all 0.2s;
+    flex: 1;
+  }
+  .nav-item.active .nav-icon { color: var(--btn); }
+  .nav-item.active .nav-label { color: var(--btn); }
+  .nav-icon { font-size: 20px; color: var(--text-muted); transition: transform 0.2s; }
+  .nav-item.active .nav-icon { transform: scale(1.1); }
+  .nav-label { font-size: 10px; font-weight: 500; color: var(--text-muted); }
+
+  /* ===== SUCCESS TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 90px; left: 20px; right: 20px;
+    background: var(--text);
+    color: white;
+    padding: 14px 18px;
+    border-radius: var(--r-sm);
+    font-size: 14px;
+    font-weight: 500;
+    display: flex; align-items: center; gap: 10px;
+    z-index: 200;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ===== SPACER ===== */
+  .spacer { height: 16px; }
+  .spacer-lg { height: 24px; }
+
+  /* Stagger animation */
+  .tile:nth-child(1) { animation-delay: 0.05s; }
+  .tile:nth-child(2) { animation-delay: 0.1s; }
+  .tile:nth-child(3) { animation-delay: 0.15s; }
+  .tile:nth-child(4) { animation-delay: 0.2s; }
+  .tile:nth-child(5) { animation-delay: 0.25s; }
+  .tile:nth-child(6) { animation-delay: 0.3s; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ========== HEADER ========== -->
+  <div class="header">
+    <button class="back-btn" id="backBtn" onclick="goBack()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      Назад
+    </button>
+    <div class="header-logo">Design<span>Studio</span></div>
+    <div id="backSpacer" style="width:70px"></div>
+  </div>
+
+  <!-- ========== HOME SCREEN ========== -->
+  <div class="screen active" id="screen-home">
+    <div class="home-hero">
+      <span class="home-hero-emoji">🎨</span>
+      <h2>Я создаю дизайн карточек товаров для WB и Ozon</h2>
+      <p>Профессиональные карточки, которые увеличивают конверсию и продажи</p>
+    </div>
+    <div class="tiles-grid">
+      <div class="tile" onclick="navigate('docs')">
+        <span class="tile-emoji">📄</span>
+        <span class="tile-label">Документы</span>
+      </div>
+      <div class="tile" onclick="navigate('portfolio')">
+        <span class="tile-emoji">🖼</span>
+        <span class="tile-label">Мои работы</span>
+      </div>
+      <div class="tile" onclick="navigate('faq')">
+        <span class="tile-emoji">❓</span>
+        <span class="tile-label">Частые вопросы</span>
+      </div>
+      <div class="tile" onclick="navigate('contact')">
+        <span class="tile-emoji">💬</span>
+        <span class="tile-label">Связь со мной</span>
+      </div>
+      <div class="tile" onclick="navigate('order')">
+        <span class="tile-emoji">📩</span>
+        <span class="tile-label">Заказ</span>
+      </div>
+      <div class="tile" onclick="navigate('socials')">
+        <span class="tile-emoji">📱</span>
+        <span class="tile-label">Соцсети</span>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn-primary" onclick="navigate('price')">💰 Посмотреть прайс</button>
+    <div class="spacer-lg"></div>
+  </div>
+
+  <!-- ========== DOCS SCREEN ========== -->
+  <div class="screen" id="screen-docs">
+    <div class="page-title"><h1>📄 Документы</h1><p>Юридические документы и соглашения</p></div>
+    <div class="spacer"></div>
+    <div class="doc-item" onclick="navigate('doc-oferta')">
+      <div class="doc-icon">📋</div>
+      <div class="doc-info">
+        <div class="doc-name">Оферта</div>
+        <div class="doc-desc">Условия оказания услуг</div>
+      </div>
+      <div class="doc-arrow">›</div>
+    </div>
+    <div class="doc-item" onclick="navigate('doc-agreement')">
+      <div class="doc-icon">🤝</div>
+      <div class="doc-info">
+        <div class="doc-name">Соглашение</div>
+        <div class="doc-desc">Пользовательское соглашение</div>
+      </div>
+      <div class="doc-arrow">›</div>
+    </div>
+    <div class="doc-item" onclick="navigate('doc-privacy')">
+      <div class="doc-icon">🔒</div>
+      <div class="doc-info">
+        <div class="doc-name">Персональные данные</div>
+        <div class="doc-desc">Политика конфиденциальности</div>
+      </div>
+      <div class="doc-arrow">›</div>
+    </div>
+  </div>
+
+  <!-- ========== DOC DETAIL SCREENS ========== -->
+  <div class="screen" id="screen-doc-oferta">
+    <div class="doc-content">
+      <h3>📋 Публичная оферта</h3>
+      <p>Настоящая публичная оферта является официальным предложением исполнителя (далее — «Исполнитель») о заключении договора оказания услуг на условиях, изложенных ниже.</p>
+      <h3>1. Предмет договора</h3>
+      <p>Исполнитель обязуется оказать услуги по разработке дизайна карточек товаров для маркетплейсов Wildberries и Ozon в соответствии с выбранным пакетом.</p>
+      <h3>2. Сроки выполнения</h3>
+      <p>Стандартные сроки: START — 3 рабочих дня, BUSINESS — 5 рабочих дней, PREMIUM — 7 рабочих дней. При заказе срочного исполнения (24 часа) применяется доплата +50%.</p>
+      <h3>3. Оплата</h3>
+      <p>Оплата производится 100% предоплатой через Telegram Payments. После оплаты исполнитель приступает к работе немедленно.</p>
+      <h3>4. Правки</h3>
+      <p>В стоимость пакета START и BUSINESS входит 2 бесплатных правки. Пакет PREMIUM — неограниченные правки до утверждения результата.</p>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-doc-agreement">
+    <div class="doc-content">
+      <h3>🤝 Пользовательское соглашение</h3>
+      <p>Используя данное приложение, вы соглашаетесь с условиями настоящего соглашения. Приложение предназначено для оформления заказов на дизайн-услуги.</p>
+      <h3>1. Использование сервиса</h3>
+      <p>Пользователь обязуется использовать сервис только в законных целях. Запрещается многократная подача заявок без намерения оплаты.</p>
+      <h3>2. Права на материалы</h3>
+      <p>После полной оплаты заказа все права на созданные материалы переходят к заказчику. Исполнитель сохраняет право использовать работы в портфолио.</p>
+      <h3>3. Ответственность</h3>
+      <p>Исполнитель несёт ответственность за качество работ. Заказчик несёт ответственность за предоставление корректных материалов и технического задания.</p>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-doc-privacy">
+    <div class="doc-content">
+      <h3>🔒 Политика персональных данных</h3>
+      <p>Настоящая политика описывает, какие данные собирает сервис и как они используются.</p>
+      <h3>1. Какие данные собираются</h3>
+      <p>Telegram username, текст заявок, информация об оплатах. Данные хранятся в защищённой базе данных Supabase.</p>
+      <h3>2. Цели обработки</h3>
+      <p>Данные используются исключительно для выполнения заказов и улучшения качества сервиса. Данные не передаются третьим лицам.</p>
+      <h3>3. Удаление данных</h3>
+      <p>По запросу пользователя все его данные удаляются из базы данных в течение 5 рабочих дней. Запрос направляется через раздел «Связь».</p>
+    </div>
+  </div>
+
+  <!-- ========== PORTFOLIO SCREEN ========== -->
+  <div class="screen" id="screen-portfolio">
+    <div class="page-title"><h1>🖼 Мои работы</h1><p>Примеры карточек для WB и Ozon</p></div>
+    <div class="spacer"></div>
+    <div class="portfolio-grid" id="portfolioGrid">
+      <!-- Populated from Supabase / placeholders -->
+    </div>
+    <div class="spacer-lg"></div>
+  </div>
+
+  <!-- ========== FAQ SCREEN ========== -->
+  <div class="screen" id="screen-faq">
+    <div class="page-title"><h1>❓ Частые вопросы</h1><p>Ответы на популярные вопросы</p></div>
+    <div class="spacer"></div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-question">⏱ Каковы сроки выполнения? <span class="faq-arrow">▼</span></div>
+      <div class="faq-answer">START — 3 рабочих дня, BUSINESS — 5 дней, PREMIUM — 7 дней. Срочное исполнение за 24 часа (+50%) или день-в-день (+100%) доступно при выборе соответствующей опции.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-question">✏️ Сколько правок включено? <span class="faq-arrow">▼</span></div>
+      <div class="faq-answer">START: 2 бесплатных правки. BUSINESS: 2 бесплатных правки. PREMIUM: неограниченные правки до утверждения. Дополнительные правки сверх лимита оплачиваются отдельно.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-question">💳 Как происходит оплата? <span class="faq-arrow">▼</span></div>
+      <div class="faq-answer">Оплата 100% предоплатой через Telegram Payments (YooKassa). После оформления заявки бот автоматически пришлёт счёт. Работа начинается после подтверждения оплаты.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-question">📐 Какие форматы для WB и Ozon? <span class="faq-arrow">▼</span></div>
+      <div class="faq-answer">WB: квадрат 1000×1000px (основное фото), инфографика 1000×1000px. Ozon: 1000×1000px или 900×1200px. Все файлы в JPG 72 dpi. Исходники в PSD/AI по запросу.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-question">📁 Предоставляете ли исходники? <span class="faq-arrow">▼</span></div>
+      <div class="faq-answer">Исходные файлы (PSD/AI) предоставляются по дополнительному запросу. Это платная услуга. В базовую стоимость входят готовые JPG файлы в нужных форматах.</div>
+    </div>
+    <div class="spacer-lg"></div>
+  </div>
+
+  <!-- ========== CONTACT SCREEN ========== -->
+  <div class="screen" id="screen-contact">
+    <div class="page-title"><h1>💬 Связь со мной</h1><p>Напишите — отвечу быстро</p></div>
+    <div class="spacer"></div>
+    <div class="contact-card" onclick="openTelegram()">
+      <div class="contact-icon">✈️</div>
+      <div class="contact-info">
+        <div class="contact-name">@your_username</div>
+        <div class="contact-label">Telegram — основной канал</div>
+      </div>
+      <div class="contact-arrow">›</div>
+    </div>
+    <div class="contact-card" onclick="navigate('order')">
+      <div class="contact-icon">📩</div>
+      <div class="contact-info">
+        <div class="contact-name">Оформить заявку</div>
+        <div class="contact-label">Быстрая форма заказа</div>
+      </div>
+      <div class="contact-arrow">›</div>
+    </div>
+    <div style="padding: 20px; font-size: 13px; color: var(--text-soft); line-height: 1.6;">
+      Время ответа: обычно в течение 1–2 часов в рабочее время (10:00–20:00 МСК).
+    </div>
+  </div>
+
+  <!-- ========== ORDER SCREEN ========== -->
+  <div class="screen" id="screen-order">
+    <div class="page-title"><h1>📩 Оформить заказ</h1><p>Заполните форму — получите счёт</p></div>
+    <div class="spacer"></div>
+    <div class="order-form">
+      <div class="form-group">
+        <label class="form-label">Опишите ваш товар</label>
+        <textarea class="form-textarea" id="orderText" placeholder="Название товара, категория, что нужно сделать..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Выберите пакет</label>
+        <div class="plan-options" id="planOptions">
+          <div class="plan-option selected" data-plan="START" data-price="3500" onclick="selectPlan(this)">
+            <div class="plan-radio"><div></div></div>
+            <div class="plan-text">
+              <div class="plan-name">START</div>
+              <div class="plan-price-label">Базовый пакет — <span class="plan-price-val">3 500 ₽</span></div>
+            </div>
+          </div>
+          <div class="plan-option" data-plan="BUSINESS" data-price="7000" onclick="selectPlan(this)">
+            <div class="plan-radio"></div>
+            <div class="plan-text">
+              <div class="plan-name">BUSINESS</div>
+              <div class="plan-price-label">Расширенный — <span class="plan-price-val">7 000 ₽</span></div>
+            </div>
+          </div>
+          <div class="plan-option" data-plan="PREMIUM" data-price="15000" onclick="selectPlan(this)">
+            <div class="plan-radio"></div>
+            <div class="plan-text">
+              <div class="plan-name">PREMIUM</div>
+              <div class="plan-price-label">Максимум — <span class="plan-price-val">15 000 ₽</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Дополнительные услуги</label>
+        <div class="addons-checkboxes">
+          <div class="addon-check" data-key="urgent24" data-type="percent" data-value="50" onclick="toggleAddon(this)">
+            <div class="check-box"><span class="check-tick">✓</span></div>
+            <div class="addon-check-text">⚡ Срочность 24 часа</div>
+            <div class="addon-check-price">+50%</div>
+          </div>
+          <div class="addon-check" data-key="urgentDay" data-type="percent" data-value="100" onclick="toggleAddon(this)">
+            <div class="check-box"><span class="check-tick">✓</span></div>
+            <div class="addon-check-text">🔥 День-в-день</div>
+            <div class="addon-check-price">+100%</div>
+          </div>
+          <div class="addon-check" data-key="slide" data-type="fixed" data-value="1000" onclick="toggleAddon(this)">
+            <div class="check-box"><span class="check-tick">✓</span></div>
+            <div class="addon-check-text">📊 Доп. слайд</div>
+            <div class="addon-check-price">+1 000 ₽</div>
+          </div>
+          <div class="addon-check" data-key="aibg" data-type="fixed" data-value="700" onclick="toggleAddon(this)">
+            <div class="check-box"><span class="check-tick">✓</span></div>
+            <div class="addon-check-text">🤖 AI фон</div>
+            <div class="addon-check-price">+700 ₽</div>
+          </div>
+          <div class="addon-check" data-key="aimodel" data-type="fixed" data-value="2000" onclick="toggleAddon(this)">
+            <div class="check-box"><span class="check-tick">✓</span></div>
+            <div class="addon-check-text">👤 AI модель</div>
+            <div class="addon-check-price">+2 000 ₽</div>
+          </div>
+          <div class="addon-check" data-key="retouch" data-type="fixed" data-value="300" onclick="toggleAddon(this)">
+            <div class="check-box"><span class="check-tick">✓</span></div>
+            <div class="addon-check-text">✨ Ретушь</div>
+            <div class="addon-check-price">+300 ₽</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="price-summary" id="priceSummary">
+      <div class="price-row"><span>Пакет</span><span id="summaryPlan">START — 3 500 ₽</span></div>
+      <div class="price-row" id="summaryAddonsRow" style="display:none"><span>Доп. услуги</span><span id="summaryAddons">0 ₽</span></div>
+      <div class="price-row" id="summaryUrgentRow" style="display:none">
+        <span>⚠️ Срочность</span><span id="summaryUrgent" style="color:var(--btn)">+50%</span>
+      </div>
+      <div class="price-row total"><span>Итого</span><span id="summaryTotal">3 500 ₽</span></div>
+    </div>
+    <button class="btn-primary" onclick="submitOrder()">📩 Отправить заявку</button>
+    <div class="spacer-lg"></div>
+  </div>
+
+  <!-- ========== PRICE SCREEN ========== -->
+  <div class="screen" id="screen-price">
+    <div class="page-title"><h1>💰 Прайс</h1><p>Выберите подходящий формат</p></div>
+    <div class="price-tabs">
+      <div class="price-tab active" onclick="switchPriceTab('packages', this)">📦 Пакеты</div>
+      <div class="price-tab" onclick="switchPriceTab('addons', this)">➕ Дополнения</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="price-section active" id="price-packages">
+      <div class="package-card" onclick="orderPackage('START', 3500)">
+        <div class="package-header">
+          <div class="package-name">START</div>
+          <div class="package-price">3 500 ₽</div>
+        </div>
+        <ul class="package-features">
+          <li>5 карточек товара для WB или Ozon</li>
+          <li>1 главное фото + 4 инфографики</li>
+          <li>2 бесплатных правки</li>
+          <li>Срок выполнения: 3 рабочих дня</li>
+          <li>Готовые JPG 1000×1000px</li>
+        </ul>
+        <button class="btn-primary" style="width:100%; margin:0">Заказать START</button>
+      </div>
+      <div class="package-card featured" onclick="orderPackage('BUSINESS', 7000)">
+        <div class="package-badge">⭐ ПОПУЛЯРНЫЙ</div>
+        <div class="package-header">
+          <div class="package-name">BUSINESS</div>
+          <div class="package-price">7 000 ₽</div>
+        </div>
+        <ul class="package-features">
+          <li>10 карточек товара</li>
+          <li>Расширенная инфографика</li>
+          <li>Rich-контент (Ozon) или видеообложка</li>
+          <li>2 бесплатных правки</li>
+          <li>Срок: 5 рабочих дней</li>
+        </ul>
+        <button class="btn-primary" style="width:100%; margin:0">Заказать BUSINESS</button>
+      </div>
+      <div class="package-card" onclick="orderPackage('PREMIUM', 15000)">
+        <div class="package-header">
+          <div class="package-name">PREMIUM</div>
+          <div class="package-price">15 000 ₽</div>
+        </div>
+        <ul class="package-features">
+          <li>Полное оформление магазина</li>
+          <li>До 20 карточек + баннеры</li>
+          <li>Неограниченные правки</li>
+          <li>Брендинг и фирменный стиль</li>
+          <li>Срок: 7 рабочих дней</li>
+          <li>Исходники в PSD</li>
+        </ul>
+        <button class="btn-primary" style="width:100%; margin:0">Заказать PREMIUM</button>
+      </div>
+      <div class="spacer-lg"></div>
+    </div>
+    <div class="price-section" id="price-addons">
+      <div class="urgent-notice">
+        <span class="icon">⚠️</span>
+        <div class="text">
+          <strong>Срочный заказ:</strong> при выборе срочности доплата считается от итоговой суммы пакета.<br>
+          <strong>24 часа → +50%</strong> | <strong>день-в-день → +100%</strong>
+        </div>
+      </div>
+      <div class="addon-card">
+        <div class="addon-info">
+          <div class="addon-name">⚡ Срочность 24 часа</div>
+          <div class="addon-desc">Выполнение за 24 часа от оплаты</div>
+        </div>
+        <div class="addon-price">+50%</div>
+      </div>
+      <div class="addon-card">
+        <div class="addon-info">
+          <div class="addon-name">🔥 День-в-день</div>
+          <div class="addon-desc">Выполнение в день оформления заказа</div>
+        </div>
+        <div class="addon-price">+100%</div>
+      </div>
+      <div class="addon-card">
+        <div class="addon-info">
+          <div class="addon-name">📊 Дополнительный слайд</div>
+          <div class="addon-desc">+1 инфографика сверх пакета</div>
+        </div>
+        <div class="addon-price">1 000 ₽</div>
+      </div>
+      <div class="addon-card">
+        <div class="addon-info">
+          <div class="addon-name">🤖 AI фон</div>
+          <div class="addon-desc">Генерация фона через AI</div>
+        </div>
+        <div class="addon-price">700 ₽</div>
+      </div>
+      <div class="addon-card">
+        <div class="addon-info">
+          <div class="addon-name">👤 AI модель</div>
+          <div class="addon-desc">AI-персонаж для карточки</div>
+        </div>
+        <div class="addon-price">2 000 ₽</div>
+      </div>
+      <div class="addon-card">
+        <div class="addon-info">
+          <div class="addon-name">✨ Ретушь</div>
+          <div class="addon-desc">Профессиональная обработка фото</div>
+        </div>
+        <div class="addon-price">300 ₽</div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn-primary" onclick="navigate('order')">Оформить заказ</button>
+      <div class="spacer-lg"></div>
+    </div>
+  </div>
+
+  <!-- ========== SOCIALS SCREEN ========== -->
+  <div class="screen" id="screen-socials">
+    <div class="page-title"><h1>📱 Соцсети</h1><p>Подписывайтесь, смотрите работы</p></div>
+    <div class="spacer"></div>
+    <div class="social-card" onclick="openUrl('https://instagram.com/your_handle')">
+      <div class="social-icon ig">📸</div>
+      <div class="contact-info">
+        <div class="contact-name">Instagram</div>
+        <div class="contact-label">@your_handle — портфолио и процесс</div>
+      </div>
+      <div class="contact-arrow">›</div>
+    </div>
+    <div class="social-card" onclick="openUrl('https://t.me/your_channel')">
+      <div class="social-icon tg">✈️</div>
+      <div class="contact-info">
+        <div class="contact-name">Telegram-канал</div>
+        <div class="contact-label">@your_channel — кейсы и советы</div>
+      </div>
+      <div class="contact-arrow">›</div>
+    </div>
+    <div class="social-card" onclick="openUrl('https://behance.net/your_profile')">
+      <div class="social-icon be">🎨</div>
+      <div class="contact-info">
+        <div class="contact-name">Behance</div>
+        <div class="contact-label">Полное портфолио проектов</div>
+      </div>
+      <div class="contact-arrow">›</div>
+    </div>
+  </div>
+
+  <!-- ========== BOTTOM NAV ========== -->
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="navigate('home')">
+      <div class="nav-icon">🏠</div>
+      <div class="nav-label">Главная</div>
+    </div>
+    <div class="nav-item" id="nav-portfolio" onclick="navigate('portfolio')">
+      <div class="nav-icon">🖼</div>
+      <div class="nav-label">Работы</div>
+    </div>
+    <div class="nav-item" id="nav-price" onclick="navigate('price')">
+      <div class="nav-icon">💰</div>
+      <div class="nav-label">Прайс</div>
+    </div>
+    <div class="nav-item" id="nav-order" onclick="navigate('order')">
+      <div class="nav-icon">📩</div>
+      <div class="nav-label">Заказ</div>
+    </div>
+  </div>
+
+  <!-- ========== TOAST ========== -->
+  <div class="toast" id="toast">✅ Заявка отправлена! Бот пришлёт счёт.</div>
+</div>
+
+<script>
+// ===== TG INIT =====
+const tg = window.Telegram?.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
+  tg.setHeaderColor('#FFF3EE');
+  tg.setBackgroundColor('#FFF3EE');
+}
+
+// ===== NAVIGATION =====
+const navItems = ['home', 'portfolio', 'price', 'order'];
+let navHistory = ['home']; // стек экранов
+
+function showScreen(screenId) {
+  // Скрыть все экраны
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  // Показать нужный
+  const next = document.getElementById('screen-' + screenId);
+  if (next) next.classList.add('active');
+  // Обновить нижнюю навигацию
+  navItems.forEach(id => {
+    const el = document.getElementById('nav-' + id);
+    if (el) el.classList.toggle('active', id === screenId);
+  });
+  // Кнопка назад
+  const backBtn = document.getElementById('backBtn');
+  const backSpacer = document.getElementById('backSpacer');
+  const isRoot = navHistory.length <= 1;
+  backBtn.style.display    = isRoot ? 'none' : 'flex';
+  backSpacer.style.display = isRoot ? ''     : 'none';
+  // Скролл наверх
+  if (next) next.scrollTop = 0;
+  // Портфолио
+  if (screenId === 'portfolio') loadPortfolio();
+}
+
+function navigate(screenId) {
+  const current = navHistory[navHistory.length - 1];
+  if (current === screenId) return;
+  navHistory.push(screenId);
+  showScreen(screenId);
+}
+
+function goBack() {
+  if (navHistory.length <= 1) return;
+  navHistory.pop();
+  showScreen(navHistory[navHistory.length - 1]);
+}
+
+// ===== PRICE TABS =====
+function switchPriceTab(tab, el) {
+  document.querySelectorAll('.price-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.price-section').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('price-' + tab).classList.add('active');
+}
+
+// ===== FAQ =====
+function toggleFaq(el) {
+  el.classList.toggle('open');
+}
+
+// ===== PRICING ENGINE =====
+let selectedPlan = { name: 'START', price: 3500 };
+let selectedAddons = {};
+
+function selectPlan(el) {
+  document.querySelectorAll('.plan-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedPlan = { name: el.dataset.plan, price: parseInt(el.dataset.price) };
+  recalcPrice();
+}
+
+function toggleAddon(el) {
+  const key = el.dataset.key;
+  // mutual exclusion: can't have both urgent24 and urgentDay
+  if (key === 'urgent24' && selectedAddons['urgentDay']) delete selectedAddons['urgentDay'];
+  if (key === 'urgentDay' && selectedAddons['urgent24']) delete selectedAddons['urgent24'];
+
+  if (selectedAddons[key]) {
+    delete selectedAddons[key];
+    el.classList.remove('checked');
+  } else {
+    selectedAddons[key] = { type: el.dataset.type, value: parseFloat(el.dataset.value), name: el.querySelector('.addon-check-text').textContent.trim() };
+    el.classList.add('checked');
+  }
+
+  // Sync UI for mutual exclusion
+  if (key === 'urgent24') document.querySelector('[data-key="urgentDay"]').classList.remove('checked');
+  if (key === 'urgentDay') document.querySelector('[data-key="urgent24"]').classList.remove('checked');
+
+  recalcPrice();
+}
+
+function recalcPrice() {
+  let base = selectedPlan.price;
+  let fixedAddons = 0;
+  let percentBonus = 0;
+  let isUrgent = false;
+  let urgentLabel = '';
+
+  for (const [key, addon] of Object.entries(selectedAddons)) {
+    if (addon.type === 'fixed') fixedAddons += addon.value;
+    if (addon.type === 'percent') {
+      percentBonus = Math.max(percentBonus, addon.value);
+      isUrgent = true;
+      urgentLabel = '+' + addon.value + '%';
+    }
+  }
+
+  const subtotal = base + fixedAddons;
+  const urgentAdd = Math.round(subtotal * percentBonus / 100);
+  const total = subtotal + urgentAdd;
+
+  document.getElementById('summaryPlan').textContent = selectedPlan.name + ' — ' + base.toLocaleString('ru') + ' ₽';
+  const addonsRow = document.getElementById('summaryAddonsRow');
+  if (fixedAddons > 0) {
+    addonsRow.style.display = 'flex';
+    document.getElementById('summaryAddons').textContent = '+' + fixedAddons.toLocaleString('ru') + ' ₽';
+  } else {
+    addonsRow.style.display = 'none';
+  }
+  const urgentRow = document.getElementById('summaryUrgentRow');
+  if (isUrgent) {
+    urgentRow.style.display = 'flex';
+    document.getElementById('summaryUrgent').textContent = urgentLabel + ' (+' + urgentAdd.toLocaleString('ru') + ' ₽)';
+  } else {
+    urgentRow.style.display = 'none';
+  }
+  document.getElementById('summaryTotal').textContent = total.toLocaleString('ru') + ' ₽';
+}
+
+function orderPackage(plan, price) {
+  navigate('order');
+  // Pre-select the plan
+  setTimeout(() => {
+    const opt = document.querySelector(`.plan-option[data-plan="${plan}"]`);
+    if (opt) { document.querySelectorAll('.plan-option').forEach(o => o.classList.remove('selected')); opt.classList.add('selected'); }
+    selectedPlan = { name: plan, price };
+    recalcPrice();
+  }, 350);
+}
+
+// ===== ORDER SUBMIT =====
+async function submitOrder() {
+  const text = document.getElementById('orderText').value.trim();
+  if (!text) { showToast('⚠️ Опишите ваш товар'); return; }
+
+  const addonsArr = Object.values(selectedAddons).map(a => a.name);
+  const total = parseInt(document.getElementById('summaryTotal').textContent.replace(/\D/g, ''));
+
+  const payload = {
+    plan: selectedPlan.name,
+    text,
+    addons: addonsArr,
+    total,
+    username: tg?.initDataUnsafe?.user?.username || 'unknown'
+  };
+
+  if (tg) {
+    tg.sendData(JSON.stringify(payload));
+  } else {
+    console.log('Order payload:', payload);
+  }
+  showToast('✅ Заявка отправлена! Бот пришлёт счёт.');
+}
+
+// ===== PORTFOLIO =====
+async function loadPortfolio() {
+  const grid = document.getElementById('portfolioGrid');
+  if (grid.children.length > 0) return;
+
+  // Placeholder items (replace with Supabase fetch)
+  const placeholders = [
+    { emoji: '👗', label: 'WB одежда' },
+    { emoji: '🎮', label: 'Ozon техника' },
+    { emoji: '💄', label: 'WB косметика' },
+    { emoji: '🍳', label: 'Ozon посуда' },
+    { emoji: '👟', label: 'WB обувь' },
+    { emoji: '📱', label: 'Ozon гаджеты' },
+  ];
+
+  placeholders.forEach((p, i) => {
+    const item = document.createElement('div');
+    item.className = 'portfolio-item';
+    item.style.animationDelay = (i * 0.08) + 's';
+    item.style.animation = 'fadeUp 0.4s ease forwards';
+    item.style.opacity = '0';
+    item.innerHTML = `<div class="portfolio-placeholder">${p.emoji}<span>${p.label}</span></div>`;
+    grid.appendChild(item);
+  });
+}
+
+// ===== UTILS =====
+function openTelegram() { openUrl('https://t.me/your_username'); }
+function openUrl(url) {
+  if (tg) tg.openLink(url);
+  else window.open(url, '_blank');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Init
+recalcPrice();
+</script>
+</body>
+</html>
